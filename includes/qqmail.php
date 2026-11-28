@@ -310,7 +310,7 @@ class QQMailer {
             $html .= '<br><hr style="border:none;border-top:1px solid #eee;margin:26px 0 14px">'
                 . '<p style="color:#9aa0a6;font-size:12px;margin:0;line-height:1.7">'
                 . '本邮件由淮南师大校园综合信息交流平台自动发送，'
-                . '站点地址：<a href="https://hnbsd.ct.ws" style="color:#6a7bfd;text-decoration:none">https://hnbsd.ct.ws</a>'
+                . '站点地址：<a href="https://hnbsd.dpdns.org" style="color:#6a7bfd;text-decoration:none">https://hnbsd.dpdns.org</a>'
                 . '<br>如非本人操作或无需处理，请忽略此邮件。</p>';
             $bodyB64 = chunk_split(base64_encode($html), 76, "\r\n");
 

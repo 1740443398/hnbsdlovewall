@@ -4,7 +4,7 @@
 
 A full-featured campus social platform built with PHP, featuring a JSON file-based storage system with no database required.
 
-Site: <https://hnbsd.ct.ws>
+Site: <https://hnbsd.dpdns.org>
 
 ## Author
 
@@ -623,7 +623,7 @@ An optional **obfuscation hardening** mode is available for pre-release packagin
 
 ```bash
 # domain-lock + tamper-check wrapping on the 4 entry JS files (only active when LW_ALLOWED_HOSTS is set)
-LW_ALLOWED_HOSTS=hnbsd.ct.ws bash tools_build_assets.sh --force --obfuscate
+LW_ALLOWED_HOSTS=hnbsd.dpdns.org bash tools_build_assets.sh --force --obfuscate
 ```
 
 It never mangles property names (`mangle.properties=false`), so JSON field contracts, DOM `class`/`id` and `window.X` globals stay intact. Full design and regression notes are in [tools_obfuscate_readme.md](tools_obfuscate_readme.md).

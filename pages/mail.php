@@ -84,7 +84,7 @@ $csrfToken = generateCSRFToken();
 <script>
 var csrf = <?= json_encode($csrfToken) ?>;
 /* 站点官方联系信箱（后台可改，这里只作展示与一键写信） */
-var OFFICIAL_MAIL = <?= json_encode(defined('SITE_CONTACT_EMAIL') ? SITE_CONTACT_EMAIL : '1740443398@bsd.ct.ws') ?>;
+var OFFICIAL_MAIL = <?= json_encode(defined('SITE_CONTACT_EMAIL') ? SITE_CONTACT_EMAIL : '1740443398@bsd.dpdns.org') ?>;
 var body = document.getElementById('mcBody');
 var STATUS = null;
 var curTab = 'inbox';
@@ -176,7 +176,7 @@ function viewCompose(){
   if (STATUS && STATUS.bound) fromOpts += '<option value="bound">' + esc(STATUS.bound.email) + '（自有邮箱）</option>';
   body.innerHTML = '<div class="mc-card">'
     + (fromOpts ? '<div class="mc-field"><label>发件身份</label><select id="cFrom" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);padding:10px 12px;font-size:13.5px">'+fromOpts+'</select></div>' : '')
-    + '<div class="mc-field"><label>收件人邮箱</label><input id="cTo" placeholder="someone@qq.com，或站内同学的 '+esc((STATUS&&STATUS.mail_domain)||'bsd.ct.ws')+' 地址"></div>'
+    + '<div class="mc-field"><label>收件人邮箱</label><input id="cTo" placeholder="someone@qq.com，或站内同学的 '+esc((STATUS&&STATUS.mail_domain)||'bsd.dpdns.org')+' 地址"></div>'
     + '<div class="mc-field"><label>主题</label><input id="cSubj" maxlength="120"></div>'
     + '<div class="mc-field"><label>正文（' + ((STATUS&&STATUS.quota&&STATUS.quota.limit)||20) + ' 封/日 · 已用 ' + ((STATUS&&STATUS.quota&&STATUS.quota.used)||0) + '）</label><textarea id="cText" maxlength="10000"></textarea></div>'
     + '<div class="mc-row"><button class="mc-btn" id="cSend">发送</button>'

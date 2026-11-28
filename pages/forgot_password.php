@@ -28,7 +28,7 @@ $resetQQ = isset($_REQUEST['qq']) ? sanitizeInput($_REQUEST['qq']) : '';
 $resetCode = isset($_REQUEST['code']) ? sanitizeInput($_REQUEST['code']) : '';
 if (!preg_match('/^\d{6}$/', $resetCode)) { $resetCode = ''; }
 $showResetForm = !empty($resetToken) && !empty($resetQQ);
-$contactMail = defined('SITE_CONTACT_EMAIL') ? SITE_CONTACT_EMAIL : '1740443398@bsd.ct.ws';
+$contactMail = defined('SITE_CONTACT_EMAIL') ? SITE_CONTACT_EMAIL : '1740443398@bsd.dpdns.org';
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">

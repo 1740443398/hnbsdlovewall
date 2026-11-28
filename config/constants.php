@@ -38,10 +38,10 @@ if (!function_exists('lwCfgIntSafe')) {
 
 define('SITE_NAME', lwCfgStrSafe('site_name', '淮南北师大实验中学高中部校园交流墙'));
 // 预期访问域名白名单：浏览器地址栏域名必须在此名单内才视为本平台，否则可能被 DNS 劫持/仿冒站
-// 线上主站 https://hnbsd.ct.ws，另放行本地开发 127.0.0.1 / localhost（含各端口）
+// 线上主站 https://hnbsd.dpdns.org，另放行本地开发 127.0.0.1 / localhost（含各端口）
 // 注意：必须定义在 SITE_URL 之前 —— SITE_URL 要用它做 Host 头校验。
-define('EXPECTED_HOSTS', ['hnbsd.ct.ws', 'www.hnbsd.ct.ws', '127.0.0.1', 'localhost']);
-define('CANONICAL_HOST', 'hnbsd.ct.ws');
+define('EXPECTED_HOSTS', ['hnbsd.dpdns.org', 'www.hnbsd.dpdns.org', '127.0.0.1', 'localhost']);
+define('CANONICAL_HOST', 'hnbsd.dpdns.org');
 
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
              (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
@@ -108,7 +108,7 @@ define('DEV_QQ', '1740443398');
  *     不要在代码里散写 @qq.com 之类的地址。
  * 信箱列表在后台「邮箱中心 → 站点配置 → 站点官方信箱」维护。
  */
-define('SITE_CONTACT_EMAIL', '1740443398@bsd.ct.ws');
+define('SITE_CONTACT_EMAIL', '1740443398@bsd.dpdns.org');
 define('DEV_EMAIL', SITE_CONTACT_EMAIL);
 
 // ── 站点档案（线上版 / 比赛演示版的差异开关）────────────────────────────────

@@ -10,7 +10,7 @@
 
 ```json
 {
-  "site": "https://hnbsd.ct.ws",
+  "site": "https://hnbsd.dpdns.org",
   "token": "后台生成的 cron_token",
   "uin": "你的QQ号",
   "profile": "C:/Users/你/qq_qzone_profile"

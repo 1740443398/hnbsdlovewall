@@ -19,7 +19,7 @@
  *   · 点击类元素的 .mp-press 挂上了吗
  *
  * 【为什么用 mock 页面而不是直接开线上站】
- * InfinityFree 有双域 cookie 检查（hnbsd.ct.ws → sv101.ifastnet.com/cookies.html），
+ * InfinityFree 有双域 cookie 检查（hnbsd.dpdns.org → sv101.ifastnet.com/cookies.html），
  * headless 浏览器过不去。mock 页面复用真实的 bundle.min.css/js，
  * 结构和线上一致，足以验证「动效栈本身」是否正常。
  *
@@ -76,7 +76,7 @@ const outside = Array.from({ length: 10 }, (_, i) => `
 async function fetchLiveHtml(page = "/index.php") {
   const crypto = await import("node:crypto");
   const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-  const BASE = "https://hnbsd.ct.ws";
+  const BASE = "https://hnbsd.dpdns.org";
   const jar = new Map();
 
   function cookieHeader() {

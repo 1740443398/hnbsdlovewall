@@ -5,12 +5,16 @@
  * 用法：
  *   php tools/lw_sync_pull.php              # 正常拉取并覆盖
  *   php tools/lw_sync_pull.php --dry-run    # 只拉取对比，不落盘
+ *   php tools/lw_sync_pull.php --stats      # 只看统计摘要（巡检，不落盘）
+ *   php tools/lw_sync_pull.php --media      # 额外拉媒体文件清单（存 data/media_manifest.json）
+ *   php tools/lw_sync_pull.php --tables=users,posts   # 只同步指定表
+ *   php tools/lw_sync_pull.php --since=2026-11-01     # 增量：只取 created_at 不早于该日期的记录
  *
  * 鉴权：读 config/sync_config.php 里的 secret_key，按
  *   HMAC-SHA256(seed, "时间戳\n方法\n路径\nsha256(请求体)")
  * 现算签名，所以这里不需要「一次性票据」，每次运行都是新的时间戳。
  *
- * 宿主机的 JS 挑战：hnbsd.ct.ws 会返回 slowAES 挑战页（200 + text/html），
+ * 宿主机的 JS 挑战：hnbsd.dpdns.org 会返回 slowAES 挑战页（200 + text/html），
  * 必须先解出 __test cookie 再重试，否则拿到的永远是挑战页而不是 JSON。
  * 解法见 solveAesChallenge()：slowAES.decrypt(c, 2, a, b) 等价于标准
  * AES-128-CBC 解密（key=a, iv=b, data=c），明文 hex 就是 cookie 值。
@@ -27,6 +31,15 @@ $CFG_FILE = $ROOT . '/config/sync_config.php';
 $SITE_DIR = $ROOT . '/config/constants.php';
 
 $dryRun = in_array('--dry-run', $argv, true);
+$statsOnly = in_array('--stats', $argv, true);
+$withMedia = in_array('--media', $argv, true);
+$optTables = '';
+$optSince  = '';
+foreach ($argv as $arg) {
+    if (strpos($arg, '--tables=') === 0) { $optTables = substr($arg, 9); }
+    if (strpos($arg, '--since=') === 0) { $optSince = substr($arg, 8); }
+}
+if ($statsOnly) { $dryRun = true; }
 
 // ---------------------------------------------------------------- 站点地址
 function resolveBaseUrl(string $constFile): string {
@@ -39,7 +52,7 @@ function resolveBaseUrl(string $constFile): string {
             }
         }
     }
-    return 'https://hnbsd.ct.ws';
+    return 'https://hnbsd.dpdns.org';
 }
 
 // ---------------------------------------------------------------- 读密钥
@@ -109,11 +122,23 @@ function httpGet(string $url, ?string $cookieJar, string $ca): array {
     return [$code, (string)$body, $err];
 }
 
-function signedUrl(string $base, string $seed, int $offset = 0): string {
+function signedUrl(string $base, string $seed, int $offset = 0, string $extraQuery = ''): string {
     $ts = time() + $offset;
     $canonical = $ts . "\n" . 'GET' . "\n" . SYNC_PATH . "\n" . hash('sha256', '');
     $sig = hash_hmac('sha256', $canonical, $seed);
-    return $base . SYNC_PATH . '?ts=' . $ts . '&sig=' . $sig;
+    $q = '?ts=' . $ts . '&sig=' . $sig;
+    if ($extraQuery !== '') { $q .= '&' . ltrim($extraQuery, '&'); }
+    return $base . SYNC_PATH . $q;
+}
+
+/** 附加查询串：签名规范串只含路径不含 query，所以参数可自由组合 */
+function buildExtraQuery(): string {
+    global $optTables, $optSince, $withMedia;
+    $parts = [];
+    if ($optTables !== '') { $parts[] = 'tables=' . rawurlencode($optTables); }
+    if ($optSince !== '')  { $parts[] = 'since=' . rawurlencode($optSince); }
+    if ($withMedia)       { $parts[] = 'media=1'; }
+    return implode('&', $parts);
 }
 
 // ================================================================== 主流程
@@ -133,7 +158,8 @@ $jar = sys_get_temp_dir() . '/lw_sync_jar_' . getmypid() . '.txt';
 @unlink($jar);
 
 // --- 第 1 步：拿一次，看是不是挑战页 ---
-[$c1, $b1, $e1] = httpGet(signedUrl($base, $seed), null, $ca ?? '');
+$extraQuery = buildExtraQuery();
+[$c1, $b1, $e1] = httpGet(signedUrl($base, $seed, 0, $extraQuery), null, $ca ?? '');
 if ($e1 !== '') { fwrite(STDERR, "请求失败：$e1\n"); exit(1); }
 printf("[1/3] 首次请求 HTTP=%d，%d 字节\n", $c1, strlen($b1));
 
@@ -156,7 +182,7 @@ if (json_decode($b1, true) !== null) {
         . "$host\tFALSE\t/\tFALSE\t2147483647\t__test\t$cookie\n");
 
     // --- 第 2 步：换新时间戳重签 + 带 cookie ---
-    [$c2, $b2, $e2] = httpGet(signedUrl($base, $seed, 2), $jar, $ca ?? '');
+    [$c2, $b2, $e2] = httpGet(signedUrl($base, $seed, 2, $extraQuery), $jar, $ca ?? '');
     if ($e2 !== '') { fwrite(STDERR, "带 cookie 请求失败：$e2\n"); @unlink($jar); exit(1); }
     printf("[2/3] 带 cookie 请求 HTTP=%d，%d 字节\n", $c2, strlen($b2));
 
@@ -169,8 +195,21 @@ if (json_decode($b1, true) !== null) {
 }
 @unlink($jar);
 
-$meta = $payload['_meta'] ?? [];
-unset($payload['_meta']);
+$meta    = $payload['_meta']  ?? [];
+$stats   = $payload['_stats'] ?? [];
+$media   = $payload['_media'] ?? [];
+unset($payload['_meta'], $payload['_stats'], $payload['_media']);
+
+/* 媒体清单单独存盘：不混进表数据里，避免被当成一张表写回 */
+if (is_array($media) && $media) {
+    @file_put_contents(
+        $DATA_DIR . '/media_manifest.json',
+        json_encode($media, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        LOCK_EX
+    );
+    printf("媒体清单：%d 个文件，合计 %.2f MB -> data/media_manifest.json\n",
+        count($media), array_sum(array_map(function ($m) { return (int)($m['size'] ?? 0); }, $media)) / 1048576);
+}
 
 // --- 第 3 步：写回 ---
 $total = 0; $tables = 0; $written = 0; $failed = [];

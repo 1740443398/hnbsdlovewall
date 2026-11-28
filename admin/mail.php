@@ -134,7 +134,7 @@ adminHeader('邮箱中心', $admin, $csrfToken);
     </div>
     <div style="margin-bottom:14px">
       <label style="font-size:12.5px;color:#64748B;display:block;margin-bottom:4px">站点官方信箱（对外公布的联系地址，每行一个，可写「地址 | 说明」）</label>
-      <textarea id="cfgMailboxes" rows="3" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:8px;font-family:inherit;font-size:13px" placeholder="1740443398@bsd.ct.ws | 站长信箱"><?= htmlspecialchars($mbText) ?></textarea>
+      <textarea id="cfgMailboxes" rows="3" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:8px;font-family:inherit;font-size:13px" placeholder="1740443398@bsd.dpdns.org | 站长信箱"><?= htmlspecialchars($mbText) ?></textarea>
       <div style="font-size:11.5px;color:#98A2B3;margin-top:4px;line-height:1.6">
         这些地址不绑定任何注册账号，永久可收站内信，在「站点信箱」里查看；若同地址也有注册用户，会同时投递到对方邮箱中心。
       </div>
@@ -319,7 +319,7 @@ function loadSites(){
     if (!res.success) { wrap.innerHTML = '<div style="color:#B45309;font-size:12.5px">'+esc(res.message)+'</div>'; return; }
     var list = res.data.list||[];
     if (!list.length) {
-      wrap.innerHTML = '<div style="font-size:12.5px;color:#98A2B3">还没有配置站点官方信箱。到「站点配置」里填一个（如 xxx@'+esc(res.data.domain||'bsd.ct.ws')+'），保存后即可收站内信。</div>';
+      wrap.innerHTML = '<div style="font-size:12.5px;color:#98A2B3">还没有配置站点官方信箱。到「站点配置」里填一个（如 xxx@'+esc(res.data.domain||'bsd.dpdns.org')+'），保存后即可收站内信。</div>';
       return;
     }
     wrap.innerHTML = list.map(function(b, i){

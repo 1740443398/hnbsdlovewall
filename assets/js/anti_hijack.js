@@ -31,7 +31,7 @@
 
   var allowed = (window.LW_ALLOWED_HOSTS && window.LW_ALLOWED_HOSTS.length)
     ? window.LW_ALLOWED_HOSTS
-    : ["hnbsd.ct.ws", "www.hnbsd.ct.ws", "127.0.0.1", "localhost"];
+    : ["hnbsd.dpdns.org", "www.hnbsd.dpdns.org", "127.0.0.1", "localhost"];
   var host = (window.location.hostname || "").toLowerCase();
 
   // 暴露出来便于自测与线上排错（纯函数，无副作用）

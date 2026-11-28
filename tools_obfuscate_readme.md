@@ -75,7 +75,7 @@
 ### 3.4 包装默认关闭
 - 日常 `--force` 压缩**不会**套用任何包装。
 - 必须显式 `--obfuscate`（或 `--force --obfuscate`）才生成包装版 `.min`。
-- 线上 `hnbsd.ct.ws` 当前未使用 `--obfuscate`，因此**域名锁与防篡改对其无影响**。
+- 线上 `hnbsd.dpdns.org` 当前未使用 `--obfuscate`，因此**域名锁与防篡改对其无影响**。
 
 ---
 
@@ -106,7 +106,7 @@ node --check <file>.min.js
 ```
 bash tools_build_assets.sh --force
 # 上线前可选加固：
-LW_ALLOWED_HOSTS=hnbsd.ct.ws,www.hnbsd.ct.ws bash tools_build_assets.sh --force --obfuscate
+LW_ALLOWED_HOSTS=hnbsd.dpdns.org,www.hnbsd.dpdns.org bash tools_build_assets.sh --force --obfuscate
 ```
 
 ---

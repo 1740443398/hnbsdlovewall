@@ -8,7 +8,7 @@
  *   includes/qqmail.php      底层 SMTP 客户端（站点级，发系统通知用）
  *   includes/mail_service.php 系统通知编排（注册欢迎/评论/点赞……）
  *   includes/mail_center.php  【本文件】用户自己的邮箱能力：
- *     · 站内邮箱：注册即开通 <QQ号>@<mail_domain>（默认 bsd.ct.ws）
+ *     · 站内邮箱：注册即开通 <QQ号>@<mail_domain>（默认 bsd.dpdns.org）
  *       - 站内互发：直接落库，不经过 SMTP，可靠且零成本
  *       - 发往外部：经站长 SMTP 网关中继（envelope From = 网关账号，
  *         信头标注真实站内地址，避免被 QQ SMTP 以发件人不符拒绝）
@@ -55,14 +55,14 @@ if (!defined('LW_MAIL_CENTER_LOADED')) {
         if ($cfg !== null) { return $cfg; }
         $f = lwMcDir() . '/config.json';
         $defaults = [
-            'mail_domain' => 'bsd.ct.ws',   // 站内邮箱域名（可在后台改）
+            'mail_domain' => 'bsd.dpdns.org',   // 站内邮箱域名（可在后台改）
             'daily_limit' => 20,            // 每用户每日外发上限
             'inbox_cap'   => 200,           // 每用户收件箱保留条数
             // 站点官方信箱：对外公布的固定联系地址。与普通用户邮箱的区别是
             // 它不依赖任何注册账号是否存活 —— 站长换号、账号被封、甚至从未
             // 注册，这些地址照样能收站内信，后台「站点信箱」随时可查。
             'site_mailboxes' => [
-                '1740443398@bsd.ct.ws',
+                '1740443398@bsd.dpdns.org',
             ],
             'catchall'    => [              // 外部来信 catch-all IMAP（配好 MX 后启用）
                 'enabled' => false,
@@ -183,7 +183,7 @@ if (!defined('LW_MAIL_CENTER_LOADED')) {
             if ($uid <= 0 || !preg_match('/^[1-9][0-9]{4,11}$/', $qq)) { return ''; }
             $acct = lwMcAcct($uid);
             if (!empty($acct['site_addr'])) { return (string)$acct['site_addr']; }
-            $domain = (string)(lwMcCfg()['mail_domain'] ?? 'bsd.ct.ws');
+            $domain = (string)(lwMcCfg()['mail_domain'] ?? 'bsd.dpdns.org');
             $siteAddr = $qq . '@' . $domain;
             lwMcAcctPut($uid, array_merge($acct, [
                 'uid'        => $uid,
@@ -786,7 +786,7 @@ if (!defined('LW_MAIL_CENTER_LOADED')) {
            站点域名下的信无论如何都不该出网：MX 未配置时外发必然退信，
            而且站内互发零成本、即时到达、还能被审计。 */
         $localTargets = [];
-        $domain = strtolower((string)(lwMcCfg()['mail_domain'] ?? 'bsd.ct.ws'));
+        $domain = strtolower((string)(lwMcCfg()['mail_domain'] ?? 'bsd.dpdns.org'));
         if (preg_match('/@' . preg_quote($domain, '/') . '$/i', $to)) {
             $localTargets = lwMcResolveTargets($to);
             if (!$localTargets) { return $fail('站内不存在该邮箱地址'); }
@@ -933,7 +933,7 @@ if (!defined('LW_MAIL_CENTER_LOADED')) {
             return ['ok' => false, 'err' => '管理员尚未启用外部来信接收（需配置 catch-all 邮箱）', 'fetched' => 0];
         }
         $msgs = lwMcImapFetch((string)$ca['imap_host'], 993, (string)$ca['imap_user'], lwMcDec((string)($ca['imap_pass_enc'] ?? '')), 30);
-        $domain = strtolower((string)($cfg['mail_domain'] ?? 'bsd.ct.ws'));
+        $domain = strtolower((string)($cfg['mail_domain'] ?? 'bsd.dpdns.org'));
         $n = 0;
         $seenUids = [];
         foreach ($msgs as $m) {

@@ -44,7 +44,7 @@ if ($action === 'status') {
             'bound_at' => (string)($bound['bound_at'] ?? ''),
         ] : null,
         'quota' => lwMcQuota($uid),
-        'mail_domain' => (string)($cfg['mail_domain'] ?? 'bsd.ct.ws'),
+        'mail_domain' => (string)($cfg['mail_domain'] ?? 'bsd.dpdns.org'),
         'catchall_enabled' => !empty($cfg['catchall']['enabled']),
     ]);
 }

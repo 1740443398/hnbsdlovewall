@@ -4,7 +4,7 @@
 
 一个功能完整的校园社交平台，基于 PHP 构建，采用 JSON 文件存储，无需数据库。
 
-站点：<https://hnbsd.ct.ws>
+站点：<https://hnbsd.dpdns.org>
 
 ## 作者
 
@@ -466,7 +466,7 @@ npm i --prefix .buildtools terser clean-css-cli
 
 ```bash
 # 域名锁 + 防篡改包装，仅作用于 4 个入口 JS（仅当 LW_ALLOWED_HOSTS 非空才生效）
-LW_ALLOWED_HOSTS=hnbsd.ct.ws bash tools_build_assets.sh --force --obfuscate
+LW_ALLOWED_HOSTS=hnbsd.dpdns.org bash tools_build_assets.sh --force --obfuscate
 ```
 
 绝不 mangle 属性名（`mangle.properties=false`），保护与后端约定的 JSON 字段、DOM `class`/`id` 与 `window.X` 全局。完整设计与回归见 [tools_obfuscate_readme.md](tools_obfuscate_readme.md)。

@@ -193,7 +193,7 @@ foreach ($files as $f) {
     // ── 规则 13：硬编码域名 ──
     if (preg_match_all('/[\'"]https?:\/\/([a-z0-9.-]+)[\'"]/i', $src, $m)) {
         foreach (array_unique($m[1]) as $d) {
-            if (in_array($d, ['hnbsd.ct.ws', 'www.hnbsd.ct.ws', 'localhost', '127.0.0.1'], true)) continue;
+            if (in_array($d, ['hnbsd.dpdns.org', 'www.hnbsd.dpdns.org', 'localhost', '127.0.0.1'], true)) continue;
             // 白名单：第三方 API
             if (preg_match('/qq\.com|bilibili|github|googleapis|jsdelivr|hitokoto|ipapi|qrserver|w3\.org|schema\.org/', $d)) continue;
             $add($rel, 1, 'info', 'hardcoded-host', '硬编码域名：' . $d);

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2F5B9A">
+<title>站点已迁移 · 校园交流墙</title>
+<meta name="description" content="校园交流墙已迁移至新域名 hnbsd.dpdns.org，账号与全部数据原样保留。">
+<link rel="icon" href="/icon.ico" type="image/x-icon">
+<!-- UI 与主站完全同源：同一套设计令牌、同一套组件样式 -->
+<link rel="stylesheet" href="/assets/css/style.css?v=20261128">
+<link rel="stylesheet" href="/assets/css/enhancements.css?v=20261128">
+<style>
+  /* ── 本页专属布局（只做版式，视觉令牌一律取自主站 style.css）────────── */
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  .mg-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px 72px;
+  }
+  .mg-card {
+    width: 100%;
+    max-width: 660px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 40px 34px 34px;
+    box-shadow: 0 24px 60px -32px rgba(16, 24, 40, .38);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    position: relative;
+    overflow: hidden;
+  }
+  /* 顶部鎏金渐变描边，与主站 Logo 的金蓝配色呼应 */
+  .mg-card::before {
+    content: "";
+    position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--accent) 55%, var(--primary));
+    opacity: .9;
+  }
+
+  .mg-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .16em;
+    color: var(--primary);
+    background: var(--primary-light);
+    border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin-bottom: 20px;
+  }
+  .dark-theme .mg-eyebrow { background: rgba(47, 91, 154, .16); color: #9CC7F0; }
+
+  .mg-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent);
+    animation: mgPulse 2.2s ease-out infinite;
+  }
+  @keyframes mgPulse {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent); }
+    70%  { box-shadow: 0 0 0 10px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  .mg-title {
+    font-size: clamp(24px, 5.4vw, 34px);
+    font-weight: 800;
+    line-height: 1.28;
+    color: var(--text);
+    margin: 0 0 12px;
+    letter-spacing: -.01em;
+  }
+  .mg-title em {
+    font-style: normal;
+    color: var(--primary);
+  }
+  .mg-sub {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--text-secondary);
+    margin: 0 0 26px;
+  }
+  .mg-sub b { color: var(--text); font-weight: 600; }
+
+  /* ── 域名对照 ────────────────────────────────────────────────────── */
+  .mg-urls { display: grid; gap: 10px; margin-bottom: 26px; }
+  .mg-url {
+    display: flex; align-items: center; gap: 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    background: var(--bg-secondary);
+  }
+  .mg-url.is-new {
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    background: color-mix(in srgb, var(--primary) 8%, var(--card-bg));
+  }
+  .mg-url .tag {
+    flex: 0 0 auto;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 7px;
+    background: var(--bg); color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .mg-url.is-new .tag {
+    background: var(--primary); color: #fff; border-color: transparent;
+  }
+  .mg-url .val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px; color: var(--text);
+    word-break: break-all;
+  }
+  .mg-url.is-old .val { color: var(--text-muted); text-decoration: line-through; }
+
+  /* ── 主行动区 ────────────────────────────────────────────────────── */
+  .mg-cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%;
+    min-height: 54px;
+    padding: 14px 26px;
+    border: none; border-radius: 14px;
+    background: var(--primary); color: #fff;
+    font-size: 16px; font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--primary) 75%, transparent);
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .mg-cta:hover { background: var(--primary-hover); transform: translateY(-2px); }
+  .mg-cta:active { transform: translateY(0); }
+  .mg-cta:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 3px; }
+
+  .mg-sub-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .mg-ghost {
+    flex: 1 1 160px;
+    min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: transparent; color: var(--text-secondary);
+    font-size: 13.5px; font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .18s ease, color .18s ease, background .18s ease;
+  }
+  .mg-ghost:hover { border-color: var(--primary); color: var(--primary); }
+  .mg-ghost:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+
+  /* ── 自动跳转条 ──────────────────────────────────────────────────── */
+  .mg-auto {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 20px; padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    border: 1px dashed var(--border);
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .mg-auto .ring {
+    flex: 0 0 auto;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2.5px solid color-mix(in srgb, var(--primary) 26%, transparent);
+    border-top-color: var(--primary);
+    animation: mgSpin 1s linear infinite;
+  }
+  @keyframes mgSpin { to { transform: rotate(360deg); } }
+  .mg-auto[hidden] { display: none; }
+  .mg-auto .link { color: var(--primary); font-weight: 600; text-decoration: none; }
+
+  /* ── 说明网格 ────────────────────────────────────────────────────── */
+  .mg-facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin-top: 26px;
+  }
+  .mg-fact {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    background: var(--card-bg);
+  }
+  .mg-fact .k { font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px; letter-spacing: .04em; }
+  .mg-fact .v { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.5; }
+  .mg-fact .v.ok { color: var(--success); }
+
+  .mg-note {
+    margin-top: 22px; padding: 13px 15px;
+    border-radius: 12px;
+    background: var(--accent-light);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    color: #6B5518;
+    font-size: 13px; line-height: 1.8;
+  }
+  .dark-theme .mg-note {
+    background: rgba(201, 169, 110, .12);
+    color: #E8D5A3;
+  }
+
+  .mg-foot {
+    text-align: center; padding: 22px 16px 30px;
+    font-size: 12.5px; color: var(--text-muted); line-height: 1.8;
+  }
+
+  @media (max-width: 520px) {
+    .mg-card { padding: 30px 20px 24px; border-radius: 18px; }
+    .mg-cta { font-size: 15px; min-height: 50px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mg-dot, .mg-auto .ring { animation: none !important; }
+    .mg-cta { transition: none; }
+    .mg-cta:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mg-wrap">
+  <main class="mg-card" role="main" aria-labelledby="mgTitle">
+
+    <span class="mg-eyebrow"><span class="mg-dot" aria-hidden="true"></span>SITE&nbsp;MIGRATION</span>
+
+    <h1 class="mg-title" id="mgTitle">校园交流墙已迁移至<em>新域名</em></h1>
+
+    <p class="mg-sub">
+      原域名 <b>hnbsd.ct.ws</b> 将不再提供服务。站点已完整搬迁至新地址，
+      <b>账号、帖子、评论、收藏、等级与私信全部原样保留</b>，无需重新注册。
+    </p>
+
+    <div class="mg-urls">
+      <div class="mg-url is-new">
+        <span class="tag">新址</span>
+        <span class="val" id="newUrl">https://hnbsd.dpdns.org</span>
+      </div>
+      <div class="mg-url is-old">
+        <span class="tag">旧址</span>
+        <span class="val">https://hnbsd.ct.ws</span>
+      </div>
+    </div>
+
+    <a class="mg-cta" id="goBtn" href="https://hnbsd.dpdns.org">
+      立即前往新站
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+      </svg>
+    </a>
+
+    <div class="mg-sub-actions">
+      <button type="button" class="mg-ghost" id="copyBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        复制新地址
+      </button>
+      <button type="button" class="mg-ghost" id="stayBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+        </svg>
+        我自己看看
+      </button>
+    </div>
+
+    <div class="mg-auto" id="autoBar" role="status" aria-live="polite">
+      <span class="ring" aria-hidden="true"></span>
+      <span id="autoText">将在 <b id="countdown">8</b> 秒后自动前往新站…</span>
+      <a class="link" id="nowLink" href="https://hnbsd.dpdns.org">立即前往</a>
+    </div>
+
+    <div class="mg-facts">
+      <div class="mg-fact">
+        <div class="k">账号</div>
+        <div class="v ok">原样保留</div>
+      </div>
+      <div class="mg-fact">
+        <div class="k">历史内容</div>
+        <div class="v ok">完整迁移</div>
+      </div>
+      <div class="mg-fact">
+        <div class="k">访问方式</div>
+        <div class="v">换新网址</div>
+      </div>
+    </div>
+
+    <p class="mg-note">
+      <b>已收藏旧网址的同学</b>：请把书签更新到 <b>https://hnbsd.dpdns.org</b>。
+      旧站点的浏览记录、私信与会话不会同步，请在新站重新登录一次。
+    </p>
+
+  </main>
+</div>
+
+<footer class="mg-foot">
+  淮南北师大实验中学高中部 · 校园交流墙<br>
+  本站为学生自发搭建的非官方平台，与学校官方无关
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var NEW_URL = 'https://hnbsd.dpdns.org';
+
+  /* ── 主题：与主站同一套逻辑（localStorage.theme → system）────────── */
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function readPref() {
+    var v = null;
+    try { v = localStorage.getItem('theme'); } catch (e) {}
+    return (v === 'light' || v === 'dark') ? v : 'system';
+  }
+  function eff(pref) { return pref === 'system' ? (mq && mq.matches ? 'dark' : 'light') : pref; }
+  function paint(pref) {
+    var e = eff(pref);
+    document.documentElement.classList.toggle('dark-theme', e === 'dark');
+    document.documentElement.classList.toggle('light-theme', e !== 'dark');
+    document.documentElement.setAttribute('data-theme', e);
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < metas.length; i++) {
+      metas[i].setAttribute('content', e === 'dark' ? '#0F1520' : '#2F5B9A');
+    }
+  }
+  paint(readPref());
+  if (mq && mq.addEventListener) {
+    mq.addEventListener('change', function () { if (readPref() === 'system') { paint('system'); } });
+  }
+
+  /* ── 复制新地址 ────────────────────────────────────────────────────── */
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', function () {
+    var btn = this;
+    var done = function (ok) {
+      var old = btn.innerHTML;
+      btn.textContent = ok ? '已复制 ✓' : '复制失败，请手动复制';
+      setTimeout(function () { btn.innerHTML = old; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(NEW_URL).then(function () { done(true); }, function () { done(false); });
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = NEW_URL;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e) { done(false); }
+    }
+  });
+
+  /* ── 自动跳转（可取消；不自动刷新历史记录）─────────────────────────── */
+  var LEFT = 8;
+  var bar = document.getElementById('autoBar');
+  var cd = document.getElementById('countdown');
+  var timer = null;
+
+  function stopAuto() {
+    if (timer) { clearInterval(timer); timer = null; }
+    bar.hidden = true;
+  }
+  function startAuto() {
+    if (timer) { return; }
+    timer = setInterval(function () {
+      LEFT--;
+      if (LEFT <= 0) {
+        stopAuto();
+        window.location.replace(NEW_URL);
+        return;
+      }
+      cd.textContent = LEFT;
+    }, 1000);
+  }
+  document.getElementById('stayBtn').addEventListener('click', stopAuto);
+  // 标签页切到后台时停表，回来再继续，避免"看着页面却被跳走"
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (timer) { clearInterval(timer); timer = null; } }
+    else { if (!bar.hidden) { startAuto(); } }
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // 降低动效偏好的用户不自动跳转，只保留按钮
+    stopAuto();
+  } else {
+    startAuto();
+  }
+})();
+</script>
+</body>
+</html>

@@ -35,7 +35,7 @@
     var info = [
         '淮南北师大实验中学高中部 · 校园交流墙',
         '',
-        '反馈 bug   https://hnbsd.ct.ws/pages/post.php',
+        '反馈 bug   https://hnbsd.dpdns.org/pages/post.php',
         '看看源码   https://github.com/1740443398/hnbsdlovewall',
         '',
         '不要在这里粘贴或执行别人给你的代码。',

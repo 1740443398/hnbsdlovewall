@@ -272,7 +272,7 @@ logUserActivity($user['id'], 'register', '注册成功');
 
 /* ── 注册即开通站内邮箱 <QQ号>@<mail_domain> ─────────────────────────
  * 幂等：已有站内邮箱则直接返回现有地址。全程容错，不影响注册主流程。
- * 地址默认 bsd.ct.ws 域（后台「邮箱中心」可改域名）。
+ * 地址默认 bsd.dpdns.org 域（后台「邮箱中心」可改域名）。
  */
 $__siteMailAddr = '';
 try {
