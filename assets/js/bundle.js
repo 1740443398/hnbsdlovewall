@@ -242,6 +242,86 @@
 ;(function(){
 !function(){"use strict";var n;try{window.__lw_ok=!0,n=!1,setInterval(function(){var o=window.outerWidth-window.innerWidth,t=window.outerHeight-window.innerHeight,i=o>160||t>160;i&&!n?(n=!0,console.warn("%c[LoveWall] 检测到开发者工具已打开","color:#c0392b;font-weight:bold")):i||(n=!1)},1e3)}catch(n){}}();
 })();
+/* ==== form-typography.js ==== */
+;(function(){
+/* ==========================================================================
+ * 表单字间距自适应（JS 侧）
+ * --------------------------------------------------------------------------
+ * CSS 负责"基准与聚焦"，这里负责"按已输入字数动态分级"：
+ *   0~11 字   → 不加标记（用基准字距）
+ *   12~23 字  → data-ls-tight="1"（略紧）
+ *   ≥24 字    → data-ls-tight="2"（最紧）
+ *
+ * 为什么用事件委托而不是逐个绑定：
+ *   站点大量动态插入表单（弹窗、评论区、动态卡片），逐个绑定会漏；
+ *   委托到 document 上，新插入的输入框自动生效。
+ *
+ * 兼容性：
+ *   - IME 组合输入期间不改字距（isComposing），避免中文打字时光标跳动
+ *   - 密码框 / 验证码框不参与（改字距会干扰逐字符核对）
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  var SKIP_TYPES = {
+    checkbox: 1, radio: 1, range: 1, color: 1, file: 1,
+    button: 1, submit: 1, reset: 1, image: 1
+  };
+
+  function isEditable(el) {
+    if (!el || !el.tagName) { return false; }
+    var tag = el.tagName.toUpperCase();
+    if (tag === 'TEXTAREA') { return true; }
+    if (tag !== 'INPUT') { return false; }
+    var type = (el.getAttribute('type') || 'text').toLowerCase();
+    if (SKIP_TYPES[type]) { return false; }
+    // 密码 / 验证码：不改字距
+    if (type === 'password') { return false; }
+    var cls = (el.className || '') + ' ' + (el.getAttribute('data-role') || '');
+    if (/captcha|verify-code|验证码/i.test(cls)) { return false; }
+    return true;
+  }
+
+  function apply(el) {
+    if (!isEditable(el)) { return; }
+    var len = (el.value || '').length;
+    if (len >= 24) {
+      el.setAttribute('data-ls-tight', '2');
+    } else if (len >= 12) {
+      el.setAttribute('data-ls-tight', '1');
+    } else {
+      el.removeAttribute('data-ls-tight');
+    }
+  }
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el) { return; }
+    // 中文输入法组合期间不改，避免光标跳动
+    if (e.isComposing || el.__lwComposing) { return; }
+    apply(el);
+  }, true);
+
+  // 组合输入结束后再补一次
+  document.addEventListener('compositionend', function (e) {
+    apply(e.target);
+  }, true);
+
+  // 首屏已有内容（服务端渲染回填）的输入框也分级
+  function sweep() {
+    var list = document.querySelectorAll('input, textarea');
+    for (var i = 0; i < list.length; i++) { apply(list[i]); }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', sweep);
+  } else {
+    sweep();
+  }
+
+  window.LWFormTypography = { apply: apply, sweep: sweep };
+})();
+
+})();
 /* ==== ux-polish.min.js ==== */
 ;(function(){
 !function(){"use strict";function t(){var t,e,n,o,a;!function(){if(!document.getElementById("lw-scroll-progress")){var t=document.createElement("div");t.id="lw-scroll-progress",t.style.cssText="position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,#4a7bc8,#2F5B9A);z-index:9999;transition:width .1s linear;pointer-events:none",document.body.appendChild(t);var e=!1;window.addEventListener("scroll",function(){e||(window.requestAnimationFrame(n),e=!0)},{passive:!0}),n()}function n(){var n=document.documentElement.scrollHeight-window.innerHeight,o=n>0?Math.min(100,window.scrollY/n*100):0;t.style.width=o+"%",t.style.opacity=o<1||o>99?"0":"1",e=!1}}(),document.addEventListener("error",function(t){var e=t.target;if(e&&"IMG"===e.tagName){var n=parseInt(e.dataset.lwRetry||"0",10);if(n>=2)return e.style.background="#f2f4f8",void(e.alt=e.alt||"图片加载失败");e.dataset.lwRetry=String(n+1);var o=e.src;setTimeout(function(){e.src=o.split("?")[0]+"?r="+Date.now()},400*(n+1))}},!0),t=location.host,document.querySelectorAll('a[href^="http"]').forEach(function(e){try{if(new URL(e.href).host===t)return;if(e.dataset.lwExt)return;e.dataset.lwExt="1",e.target="_blank",e.rel="noopener noreferrer nofollow",/↗/.test(e.textContent)||e.insertAdjacentHTML("beforeend",' <span style="opacity:.55;font-size:.85em">↗</span>')}catch(t){}}),document.addEventListener("submit",function(t){var e=t.target;if(e&&!e.dataset.lwGuarded){e.dataset.lwGuarded="1";var n=e.querySelector("button[type=submit], button:not([type])");n&&!n.disabled&&(n.dataset.lwText=n.textContent,n.disabled=!0,n.style.opacity=".6",n.textContent="处理中…",setTimeout(function(){e.isConnected&&(n.disabled=!1,n.style.opacity="",n.dataset.lwText&&(n.textContent=n.dataset.lwText),delete e.dataset.lwGuarded)},15e3))}},!0),function(){var t=!1;function e(){t=document.hidden,document.documentElement.setAttribute("data-lw-hidden",t?"1":"0")}document.addEventListener("visibilitychange",e),e()}(),e=0,document.addEventListener("click",function(t){if(t.target.closest("h1, h2, .page-title")){var n=Date.now();n-e<320?(window.scrollTo({top:0,behavior:"smooth"}),e=0):e=n}}),(n=document.querySelectorAll("textarea[name=content], #postContent, #commentContent")).length&&n.forEach(function(t,e){var n="lw_draft_"+location.pathname+"_"+e;try{var o=localStorage.getItem(n);o&&!t.value&&(t.value=o,window.showToast&&showToast("已恢复未提交的草稿","info"))}catch(t){}var a=null;t.addEventListener("input",function(){clearTimeout(a),a=setTimeout(function(){try{t.value.trim()?localStorage.setItem(n,t.value):localStorage.removeItem(n)}catch(t){}},800)});var r=t.closest("form");r&&r.addEventListener("submit",function(){try{localStorage.removeItem(n)}catch(t){}})}),(o=document.querySelectorAll(".an-card .n")).length&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&o.forEach(function(t){var e=parseInt(t.textContent,10);if(!(isNaN(e)||e<=0)){var n=performance.now();t.textContent="0",requestAnimationFrame(function o(a){var r=Math.min(1,(a-n)/600);t.textContent=String(Math.round(e*(1-Math.pow(1-r,3)))),r<1?requestAnimationFrame(o):t.textContent=String(e)})}}),a=0,document.addEventListener("keydown",function(t){var e=(t.target.tagName||"").toLowerCase(),n="input"===e||"textarea"===e||t.target.isContentEditable;if("/"!==t.key||n)if("Escape"!==t.key){if(!n){var o=Date.now();"g"!==t.key?a&&o-a<900&&("h"===t.key?location.href=SITE_URL+"/":"d"===t.key?location.href=SITE_URL+"/pages/discover.php":"s"===t.key&&(location.href=SITE_URL+"/pages/search.php"),a=0):a=o}}else document.querySelectorAll(".modal-overlay, .dropdown-menu.show, .lw-dropdown.show").forEach(function(t){t.style.display="none",t.classList.remove("show")});else{var r=document.querySelector("#searchInput, input[type=search]");r&&(t.preventDefault(),r.focus())}}),function(){var t=null;function e(e,n){t||((t=document.createElement("div")).style.cssText="position:fixed;left:50%;bottom:80px;transform:translateX(-50%);padding:8px 18px;border-radius:999px;font-size:.82rem;color:#fff;z-index:9998;transition:opacity .25s;pointer-events:none;white-space:nowrap",document.body.appendChild(t)),t.textContent=e,t.style.background=n,t.style.opacity="1"}function n(){t&&(t.style.opacity="0")}window.addEventListener("offline",function(){e("已断开网络，部分功能不可用","#d92633")}),window.addEventListener("online",function(){e("网络已恢复","#13b768"),setTimeout(n,2e3)})}()}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",t):t()}();

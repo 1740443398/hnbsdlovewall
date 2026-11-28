@@ -7,7 +7,26 @@
 <title>站点已迁移 · 校园交流墙</title>
 <meta name="description" content="校园交流墙已迁移至新域名 hnbsd.dpdns.org，账号与全部数据原样保留。">
 <link rel="icon" href="/icon.ico" type="image/x-icon">
-<!-- UI 与主站完全同源：同一套设计令牌、同一套组件样式 -->
+<!-- UI 与主站完全同源：同一套设计令牌、同一套组件样式。
+     注意加载顺序：兜底变量写在下面（先于主站 CSS），主站样式表加载成功时
+     会覆盖它们；旧站若缺 assets/ 导致 404，兜底变量仍保证页面配色与可读性。 -->
+<style>
+  :root {
+    --primary: #2F5B9A; --primary-hover: #24487C; --primary-dark: #1E3A63;
+    --primary-light: #E7EEF7; --accent: #C9A96E; --accent-dark: #A8843F; --accent-light: #F8F3E7;
+    --bg: #F4F6F9; --bg-secondary: #EDF1F5; --card-bg: rgba(255,255,255,.85);
+    --text: #1C2733; --text-secondary: #5B6B7B; --text-muted: #8E9AA8;
+    --border: #E3E7EC; --border-light: #EEF1F4; --border-focus: #2F5B9A;
+    --success: #277A4C; --danger: #C2453F; --radius: 14px;
+    --font-sans: Inter, "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+  }
+  html.dark-theme {
+    --bg: #0F1520; --bg-secondary: #171E2B; --card-bg: rgba(27,36,52,.75);
+    --text: #E4E9F0; --text-secondary: #9AA7B8; --text-muted: #7C8B9E;
+    --border: #2A3748; --border-light: #222E3E; --border-focus: #4E7FBF;
+    --primary-light: rgba(47,91,154,.16); --accent-light: rgba(201,169,110,.12);
+  }
+</style>
 <link rel="stylesheet" href="/assets/css/style.css?v=20261128">
 <link rel="stylesheet" href="/assets/css/enhancements.css?v=20261128">
 <style>
@@ -381,7 +400,17 @@
     else { if (!bar.hidden) { startAuto(); } }
   });
 
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  /* 已经站在新站上就别再往自己身上跳 —— 否则这个页面会无限自我刷新。 */
+  var host = (window.location.hostname || '').toLowerCase();
+  var alreadyNew = (host === 'hnbsd.dpdns.org' || host === 'www.hnbsd.dpdns.org');
+
+  if (alreadyNew) {
+    bar.hidden = true;
+    document.getElementById('mgTitle').innerHTML = '你已经到达<em>新站</em>';
+    document.querySelector('.mg-sub').innerHTML =
+      '这里是校园交流墙的正式新址（<b>hnbsd.dpdns.org</b>）。旧域名已停用，' +
+      '账号与全部数据原样保留 —— 如需帮助，可写信给管理团队。';
+  } else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // 降低动效偏好的用户不自动跳转，只保留按钮
     stopAuto();
   } else {

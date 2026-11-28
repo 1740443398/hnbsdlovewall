@@ -1,0 +1,77 @@
+/* ==========================================================================
+ * 表单字间距自适应
+ * --------------------------------------------------------------------------
+ * 需求：文本框的「字间距」要随情境自适应，而不是全站一个死值。
+ *
+ * 这里做四层自适应：
+ *   1. 基准值随视口宽度微调（clamp + vw）—— 窄屏字距收紧，宽屏放宽
+ *   2. 聚焦时字距微放（0.018em），让正在输入的文字更"透气"、更易读
+ *   3. 占位符字距单独放大（0.06em），提示文字稀疏更易扫读
+ *   4. 长文本域（发帖/评论/私信）字距更紧，长段落阅读更顺
+ *   5. JS 按已输入字数动态分级（data-ls-tight=1/2），字越多越紧，避免溢出
+ *
+ * 【选择器权重说明】
+ *   基准规则只用一个 :not（特异性 0,1,1），后续的 :focus（0,2,1）与
+ *   [data-ls-tight]（0,2,1）必须比它高一级才压得住 —— 之前基准写成一串
+ *   :not(...)，特异性高达 (0,5,1)，导致聚焦与分级全部失效。
+ * ========================================================================== */
+
+:root {
+  --lw-input-ls: clamp(0.012em, 0.018em + 0.035vw, 0.05em);
+}
+
+/* ── 基准 ────────────────────────────────────────────────────────────── */
+input:not([type="checkbox"]),
+textarea {
+  letter-spacing: var(--lw-input-ls, 0.02em);
+  transition: letter-spacing .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+/* ── 聚焦：字距微放 ─────────────────────────────────────────────────── */
+input:not([type="checkbox"]):focus,
+textarea:focus {
+  letter-spacing: calc(var(--lw-input-ls, 0.02em) + 0.018em);
+}
+
+/* ── 占位符：字距放大更好扫读 ───────────────────────────────────────── */
+input:not([type="checkbox"])::placeholder,
+textarea::placeholder {
+  letter-spacing: .06em;
+}
+
+/* ── 长文本域：字距收紧，长段落更顺 ─────────────────────────────────── */
+textarea {
+  letter-spacing: .012em;
+}
+textarea:focus {
+  letter-spacing: .026em;
+}
+
+/* ── JS 按字数动态分级（1 = 12 字以上，2 = 24 字以上）────────────────── */
+/* 分级规则刻意不加 :not —— 保持 (0,1,1)，低于上面的 :focus (0,2,1)，
+   这样"聚焦时微放字距"在长文本下依然生效（JS 只给文本类控件打分）。 */
+/* 用 :not(:focus) 排除聚焦态 —— 聚焦时让位给"聚焦微放"规则，
+   非聚焦时才按字数收紧（:not(:focus) 的特异性 (0,3,0) 也高于 :focus 的 (0,2,0)）。 */
+input[data-ls-tight="1"]:not(:focus),
+textarea[data-ls-tight="1"]:not(:focus) {
+  letter-spacing: .008em;
+}
+input[data-ls-tight="2"]:not(:focus),
+textarea[data-ls-tight="2"]:not(:focus) {
+  letter-spacing: 0;
+}
+
+/* ── 只读/禁用态：不做任何自适应，保持系统默认 ───────────────────────── */
+input:disabled,
+textarea:disabled,
+input[readonly],
+textarea[readonly] {
+  letter-spacing: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input,
+  textarea {
+    transition: none !important;
+  }
+}

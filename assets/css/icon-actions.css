@@ -1,0 +1,185 @@
+/* ==========================================================================
+ * 全站动作图标专属动效（语义化悬停反馈）
+ * --------------------------------------------------------------------------
+ * 背景：icon-motion.css 的第一段是"通用兜底"（任何 svg 悬停都放大旋转），
+ * 但通用动效没有语义 —— 点赞的心和复制的剪贴板动起来一模一样。
+ * 这里按**动作语义**给出各自的反馈，让用户不看字也知道在点什么：
+ *
+ *   点赞   → 心形弹跳 + 变红
+ *   收藏   → 星星旋转 + 变金
+ *   评论   → 对话气泡上下轻弹
+ *   分享   → 箭头扇出旋转
+ *   复制   → 剪贴板下压回弹
+ *   通知铃 → 摇铃
+ *   已激活 → 持续微动（提示"当前状态"）
+ *
+ * 全部只在 :hover / :focus-visible / .is-on 触发，不做常驻动画，
+ * 避免页面安静时也在动；并保留 prefers-reduced-motion 降级。
+ * ========================================================================== */
+
+/* ── 点赞：心形弹跳 ─────────────────────────────────────────────────── */
+.like-btn:hover svg,
+.like-btn:focus-visible svg {
+  animation: lw-act-heart .5s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+.like-btn:hover .action-icon svg,
+.like-btn:focus-visible .action-icon svg {
+  stroke: var(--danger, #C2453F);
+}
+.like-btn.liked .action-icon svg,
+.like-btn.is-on .action-icon svg {
+  fill: var(--danger, #C2453F);
+  stroke: var(--danger, #C2453F);
+}
+@keyframes lw-act-heart {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.34); }
+  60%  { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+
+/* ── 收藏：星星旋转 + 变金 ─────────────────────────────────────────── */
+.favorite-btn:hover svg,
+.favorite-btn:focus-visible svg {
+  animation: lw-act-star .45s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+.favorite-btn:hover .action-icon svg,
+.favorite-btn:focus-visible .action-icon svg {
+  stroke: var(--accent-dark, #A8843F);
+}
+.favorite-btn.favorited .action-icon svg,
+.favorite-btn.is-on .action-icon svg {
+  fill: var(--accent, #C9A96E);
+  stroke: var(--accent-dark, #A8843F);
+}
+@keyframes lw-act-star {
+  0%   { transform: rotate(0) scale(1); }
+  50%  { transform: rotate(22deg) scale(1.22); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+/* ── 评论：气泡轻弹 ─────────────────────────────────────────────────── */
+.comment-btn:hover svg,
+.comment-btn:focus-visible svg {
+  animation: lw-act-bubble .42s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+@keyframes lw-act-bubble {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-3px) scale(1.16); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ── 分享：箭头扇出 ─────────────────────────────────────────────────── */
+.share-btn:hover svg,
+.share-btn:focus-visible svg {
+  animation: lw-act-share .5s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+@keyframes lw-act-share {
+  0%   { transform: translate(0, 0) rotate(0); }
+  40%  { transform: translate(2px, -2px) rotate(-14deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+/* ── 复制：下压回弹 ─────────────────────────────────────────────────── */
+.copy-btn:hover svg,
+.copy-btn:focus-visible svg {
+  animation: lw-act-copy .38s ease;
+}
+@keyframes lw-act-copy {
+  0%   { transform: translateY(0) scale(1); }
+  45%  { transform: translateY(2px) scale(.9); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ── 通知铃：摇铃 ───────────────────────────────────────────────────── */
+.notification-btn:hover svg,
+.notif-btn:hover svg,
+a[href*="notifications"]:hover svg {
+  animation: lw-act-bell .6s ease;
+}
+@keyframes lw-act-bell {
+  0%, 100% { transform: rotate(0); }
+  20%      { transform: rotate(11deg); }
+  45%      { transform: rotate(-9deg); }
+  70%      { transform: rotate(5deg); }
+}
+
+/* ── 发送：轻微推射 ─────────────────────────────────────────────────── */
+.send-btn:hover svg,
+.btn-send:hover svg {
+  animation: lw-act-send .4s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+@keyframes lw-act-send {
+  0%   { transform: translateX(0) scale(1); }
+  50%  { transform: translateX(3px) scale(1.12); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+/* ── 通用：按钮内图标（兜底之外的第二层，语义更中性）───────────────── */
+.action-btn .action-icon svg,
+.btn-icon svg {
+  transition: transform .2s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+.action-btn:hover .action-icon svg,
+.btn-icon:hover svg {
+  transform: scale(1.18);
+}
+
+/* ── 成就徽章：emoji 保留（它是内容标识，不是 UI 图标），但要有动态反馈 ──
+   成就图标是几十个各不相同的 emoji（🏛️💭👑🏆…），逐个换成 SVG 既不现实
+   也会丢掉辨识度；所以保留 emoji，只把"静态的一张图"变成"有呼吸与反馈的徽章"。 */
+.gw-ach-ico {
+  display: inline-block;
+  transform-origin: center;
+  transition: transform .26s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1)),
+              filter .26s ease;
+}
+.gw-ach-item:hover .gw-ach-ico,
+.gw-ach-ico:hover {
+  transform: scale(1.28) rotate(-8deg);
+  filter: drop-shadow(0 6px 14px rgba(47, 91, 154, .32));
+}
+/* 已解锁的徽章：极轻的呼吸感（不是常驻强动画，避免整页都在动） */
+.gw-ach-ico.is-unlocked,
+.gw-ach-item.is-unlocked .gw-ach-ico {
+  animation: lw-ach-breathe 3.6s ease-in-out infinite;
+}
+@keyframes lw-ach-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+/* ── 聊天表情面板：选中时轻微放大（emoji 仍是内容，只加反馈）───────── */
+.emoji-item:hover,
+.emoji-btn:hover {
+  transform: scale(1.18);
+}
+.emoji-item,
+.emoji-btn {
+  transition: transform .18s var(--lw-ease-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+
+/* ── 降低动效偏好：全部停用 ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .gw-ach-ico,
+  .gw-ach-ico.is-unlocked,
+  .gw-ach-item.is-unlocked .gw-ach-ico { animation: none !important; }
+  .gw-ach-item:hover .gw-ach-ico,
+  .gw-ach-ico:hover { transform: none !important; }
+  .like-btn:hover svg,
+  .favorite-btn:hover svg,
+  .comment-btn:hover svg,
+  .share-btn:hover svg,
+  .copy-btn:hover svg,
+  .notification-btn:hover svg,
+  .notif-btn:hover svg,
+  .send-btn:hover svg,
+  .btn-send:hover svg,
+  a[href*="notifications"]:hover svg {
+    animation: none !important;
+  }
+  .action-btn:hover .action-icon svg,
+  .btn-icon:hover svg {
+    transform: none !important;
+  }
+}

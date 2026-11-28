@@ -77,6 +77,8 @@ CSS_ORDER = [
     'assets/css/mobile-app.css',
     'assets/css/motion-sheet.css',
     'assets/css/rareui.css',   # RareUI 组件层（最后的设计层，必须在 dark-patch 前）
+    'assets/css/icon-actions.css',   # 动作语义专属动效（点赞/收藏/评论/分享…）
+    'assets/css/form-typography.css', # 表单字间距自适应
     'assets/css/dark-patch.css',
     'assets/css/rareui-fixes.css',   # 收口层：必须最后（压过所有旧规则）
 ]
@@ -97,6 +99,7 @@ JS_ORDER = [
     'assets/js/lw_request_cache.js',
     'assets/js/lw_errorguard.js',
     'assets/js/anti_debug.js',
+    'assets/js/form-typography.js',   # 表单字间距自适应（DOM 委托，无依赖）
     'assets/js/ux-polish.js',
     'assets/js/commercial.js',
     'assets/js/easter-eggs.js',

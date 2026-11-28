@@ -1,0 +1,129 @@
+/* ==========================================================================
+   首页双栏独立滚动（Desktop Only）
+   --------------------------------------------------------------------------
+   需求：左侧主内容流与右侧边栏各自独立滚动，页面本身不再整页上下拖。
+
+   做法（纯 CSS，不改任何 HTML 结构）：
+   1. .site-main 限高为「视口 - 顶栏」，并 overflow:hidden —— 外层不再产生滚动
+   2. .main-content / .sidebar 各自成为滚动容器：
+        height:100% + min-height:0（flex 子项必须 min-height:0，否则溢出不会变滚动）
+        overflow-y:auto + overscroll-behavior:contain（到边界不把滚动传给父级）
+        scrollbar-gutter:stable（滚动条常驻占位，内容宽度不跳动）
+   3. 侧栏取消 position:sticky —— 改成独立滚动容器后 sticky 会与内部滚动打架
+
+   适用范围：
+   - 仅 ≥1025px 的宽屏生效（与 style.css 的断点一致）
+   - 触屏设备（平板/手机横屏，pointer:coarse）自动撤销内部滚动、回到整页滚动，
+     避免触屏在"页面里再套一个滚动容器"上出现手势冲突
+   ========================================================================== */
+
+@media (min-width: 1025px) {
+
+  .site-main {
+    /* dvh：移动端浏览器地址栏收起/展开时不会让高度跳变 */
+    height: calc(100dvh - var(--header-height));
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .site-main > .container {
+    height: 100%;
+    padding-bottom: 0;
+  }
+
+  .content-wrapper {
+    height: 100%;
+    align-items: stretch;   /* 两列等高，各自内部滚动 */
+    min-height: 0;
+  }
+
+  /* ── 左：主内容流 ─────────────────────────────────────────────────── */
+  .main-content {
+    height: 100%;
+    min-height: 0;          /* 关键：flex 子项默认 min-height:auto 会撑破容器 */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    /* 给滚动条留出视觉余量，避免卡片贴边 */
+    padding-right: 6px;
+    /* 滚动阴影提示：顶部渐隐表示上方还有内容 */
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  }
+
+  /* ── 右：侧栏 ─────────────────────────────────────────────────────── */
+  .content-wrapper > .sidebar {
+    position: static;        /* 取消 sticky，避免与内部滚动冲突 */
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-right: 4px;
+  }
+
+  /* ── 滚动条：与全站风格一致（细、低对比、不抢视觉）────────────────── */
+  .main-content::-webkit-scrollbar,
+  .content-wrapper > .sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .main-content::-webkit-scrollbar-track,
+  .content-wrapper > .sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .main-content::-webkit-scrollbar-thumb,
+  .content-wrapper > .sidebar::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, .32);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .main-content::-webkit-scrollbar-thumb:hover,
+  .content-wrapper > .sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, .5);
+    background-clip: content-box;
+  }
+  .dark-theme .main-content::-webkit-scrollbar-thumb,
+  .dark-theme .content-wrapper > .sidebar::-webkit-scrollbar-thumb {
+    background: rgba(154, 167, 184, .3);
+    background-clip: content-box;
+  }
+  .dark-theme .main-content::-webkit-scrollbar-thumb:hover,
+  .dark-theme .content-wrapper > .sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(154, 167, 184, .5);
+    background-clip: content-box;
+  }
+}
+
+/* ── 触屏设备撤销：回到整页自然滚动（避免手势冲突）─────────────────────── */
+@media (min-width: 1025px) and (pointer: coarse) {
+  .site-main {
+    height: auto;
+    overflow: visible;
+    padding-bottom: var(--space-xl, 2rem);
+  }
+  .site-main > .container {
+    height: auto;
+    padding-bottom: var(--space-xl, 2rem);
+  }
+  .content-wrapper {
+    height: auto;
+    align-items: flex-start;
+  }
+  .main-content,
+  .content-wrapper > .sidebar {
+    height: auto;
+    min-height: 0;
+    overflow-y: visible;
+    padding-right: 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/* ── 降级：禁用遮罩渐隐（部分浏览器对 mask + overflow 组合渲染异常时更稳）── */
+@supports not (mask-image: linear-gradient(to bottom, transparent, #000)) {
+  @media (min-width: 1025px) {
+    .main-content { -webkit-mask-image: none; mask-image: none; }
+  }
+}
