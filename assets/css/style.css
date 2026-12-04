@@ -4276,10 +4276,11 @@ a:focus-visible { outline-offset: 3px; }
     padding-right: 0;
   }
 
-  /* 位移载体：JS 写 translate3d，这里只做渲染准备 */
+  /* 位移载体：JS 写 translate3d + scale，这里只做渲染准备 */
   .content-wrapper > .sidebar > .sidebar-track {
     will-change: transform;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: 50% 0;   /* 微放大从顶部展开，避免底部抖动 */
     /* 底部留白 = 侧栏的"可位移行程"保底。
        侧栏内容比容器矮时（数据少时）行程会是 0，看起来毫无反应；
        补一段与侧栏同色的留白后，行程至少 = 留白高度，主内容滚一点点侧栏就有反应。
@@ -4299,4 +4300,53 @@ a:focus-visible { outline-offset: 3px; }
   .content-wrapper > .sidebar > .sidebar-track {
     transform: none !important;
   }
+}
+
+/* ==========================================================================
+   顶部滚动进度条（灵动滚动增强 · 全站）
+   --------------------------------------------------------------------------
+   JS 动态创建 .lw-scroll-progress，随滚动把 .fill 的 scaleX 从 0 补到 1。
+   用 transform:scaleX 而非 width，走合成层、不触发布局；
+   渐变 + 流光让"读到哪了"这件事本身也有质感。
+   「减少动态效果」时 JS 不创建本元素，天然隐藏。
+   ========================================================================== */
+.lw-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 2147483000;          /* 压过一切浮层，但低于浏览器原生 */
+  pointer-events: none;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  opacity: 0;
+  animation: lw-progress-in 480ms ease 120ms forwards;
+}
+.lw-scroll-progress-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+  background: linear-gradient(90deg,
+    var(--primary) 0%,
+    color-mix(in srgb, var(--primary) 70%, var(--accent)) 55%,
+    var(--accent) 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: lw-progress-shine 3.2s linear infinite;
+}
+.lw-scroll-progress.is-end .lw-scroll-progress-fill {
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #fff));
+}
+@keyframes lw-progress-in {
+  to { opacity: 1; }
+}
+@keyframes lw-progress-shine {
+  from { background-position: 0% 0; }
+  to   { background-position: 200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-scroll-progress-fill { animation: none; }
 }
