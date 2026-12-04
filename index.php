@@ -333,6 +333,7 @@ if (is_file($__ahJs)) {
                 </div>
 
                 <aside class="sidebar">
+                    <div class="sidebar-track" id="sidebarTrack">
                     <div class="widget widget-rules">
                         <h3><?= t('sidebar.rules') ?></h3>
                         <div class="widget-content rules-preview">
@@ -442,6 +443,8 @@ if (is_file($__ahJs)) {
             </div>
         </div>
 
+    </div>
+                    </div>
     </aside>
             </div>
         </div>

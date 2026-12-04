@@ -322,6 +322,101 @@
 })();
 
 })();
+/* ==== sidebar-sync.js ==== */
+;(function(){
+/* ==========================================================================
+   侧栏滚动联动（1 : 5 速度差）
+   --------------------------------------------------------------------------
+   需求：主内容随整页滚动；侧栏不再独立滚动，而是被主内容的滚动带着走，
+        且速度是主内容的 5 倍 —— 主内容滚 1 步，侧栏走 5 步。
+
+   实现要点：
+     1. 驱动源是 **window 滚动**（主内容已回归整页滚动，不是内部容器）
+     2. 记录 raw 累计位移，渲染时再 clamp 到 [0, max]：
+        这样侧栏触到边界后不会"迟滞" —— 继续滚时 raw 照记，
+        往回滚时侧栏立刻跟着往回走，不用先滚回同等距离才恢复响应
+     3. 倍率可通过 <html data-lw-scroll-ratio="5"> 或 URL 参数 ?lwratio= 调整
+     4. 触屏（pointer:coarse）不启用：触屏在"页面里套位移层"上手势不友好
+     5. 用 requestAnimationFrame 节流，避免高频 scroll 事件里写样式
+
+   只在首页生效：侧栏里没有 #sidebarTrack 的页面直接跳过。
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var track = document.getElementById('sidebarTrack');
+  if (!track) { return; }
+  var host = track.parentElement;          /* .sidebar（overflow:hidden，限高） */
+  if (!host) { return; }
+
+  /* ── 倍率：默认 5，可被 data 属性或 ?lwratio= 覆盖 ─────────────── */
+  var ratio = 5;
+  var attr = document.documentElement.getAttribute('data-lw-scroll-ratio');
+  var qs = (function () {
+    try { return new URLSearchParams(window.location.search).get('lwratio'); }
+    catch (e) { return null; }
+  })();
+  var picked = parseFloat(qs || attr || '');
+  if (!isNaN(picked) && picked > 0 && picked <= 20) { ratio = picked; }
+
+  /* 触屏不启用 */
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) { return; }
+
+  var lastY = window.scrollY;
+  var raw = 0;            /* 无界累计位移（不 clamp 存储，避免边界迟滞） */
+  var queued = false;
+
+  function maxOffset() {
+    return Math.max(0, track.scrollHeight - host.clientHeight);
+  }
+
+  function apply() {
+    var max = maxOffset();
+    var shown = Math.max(0, Math.min(max, raw));
+    track.style.transform = 'translate3d(0,' + (-shown) + 'px,0)';
+  }
+
+  function onScroll() {
+    var y = window.scrollY || window.pageYOffset || 0;
+    var delta = y - lastY;
+    lastY = y;
+    if (!delta) { return; }
+    raw += delta * ratio;
+    if (!queued) {
+      queued = true;
+      window.requestAnimationFrame(function () {
+        queued = false;
+        apply();
+      });
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* 尺寸变化（窗口缩放 / 侧栏内容重排）后重新对齐 */
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    if (resizeTimer) { clearTimeout(resizeTimer); }
+    resizeTimer = setTimeout(function () { apply(); }, 120);
+  });
+
+  /* 首屏内容渲染完成后（侧栏是 SSR，但图片加载会改变高度）对齐一次 */
+  window.addEventListener('load', function () { apply(); });
+  if (document.readyState === 'complete') { apply(); }
+  else {
+    window.addEventListener('DOMContentLoaded', function () { setTimeout(apply, 60); });
+  }
+
+  window.LWSidebarSync = {
+    ratio: ratio,
+    setRatio: function (r) {
+      var v = parseFloat(r);
+      if (!isNaN(v) && v > 0 && v <= 20) { ratio = v; raw = 0; apply(); }
+    }
+  };
+})();
+
+})();
 /* ==== ux-polish.min.js ==== */
 ;(function(){
 !function(){"use strict";function t(){var t,e,n,o,a;!function(){if(!document.getElementById("lw-scroll-progress")){var t=document.createElement("div");t.id="lw-scroll-progress",t.style.cssText="position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,#4a7bc8,#2F5B9A);z-index:9999;transition:width .1s linear;pointer-events:none",document.body.appendChild(t);var e=!1;window.addEventListener("scroll",function(){e||(window.requestAnimationFrame(n),e=!0)},{passive:!0}),n()}function n(){var n=document.documentElement.scrollHeight-window.innerHeight,o=n>0?Math.min(100,window.scrollY/n*100):0;t.style.width=o+"%",t.style.opacity=o<1||o>99?"0":"1",e=!1}}(),document.addEventListener("error",function(t){var e=t.target;if(e&&"IMG"===e.tagName){var n=parseInt(e.dataset.lwRetry||"0",10);if(n>=2)return e.style.background="#f2f4f8",void(e.alt=e.alt||"图片加载失败");e.dataset.lwRetry=String(n+1);var o=e.src;setTimeout(function(){e.src=o.split("?")[0]+"?r="+Date.now()},400*(n+1))}},!0),t=location.host,document.querySelectorAll('a[href^="http"]').forEach(function(e){try{if(new URL(e.href).host===t)return;if(e.dataset.lwExt)return;e.dataset.lwExt="1",e.target="_blank",e.rel="noopener noreferrer nofollow",/↗/.test(e.textContent)||e.insertAdjacentHTML("beforeend",' <span style="opacity:.55;font-size:.85em">↗</span>')}catch(t){}}),document.addEventListener("submit",function(t){var e=t.target;if(e&&!e.dataset.lwGuarded){e.dataset.lwGuarded="1";var n=e.querySelector("button[type=submit], button:not([type])");n&&!n.disabled&&(n.dataset.lwText=n.textContent,n.disabled=!0,n.style.opacity=".6",n.textContent="处理中…",setTimeout(function(){e.isConnected&&(n.disabled=!1,n.style.opacity="",n.dataset.lwText&&(n.textContent=n.dataset.lwText),delete e.dataset.lwGuarded)},15e3))}},!0),function(){var t=!1;function e(){t=document.hidden,document.documentElement.setAttribute("data-lw-hidden",t?"1":"0")}document.addEventListener("visibilitychange",e),e()}(),e=0,document.addEventListener("click",function(t){if(t.target.closest("h1, h2, .page-title")){var n=Date.now();n-e<320?(window.scrollTo({top:0,behavior:"smooth"}),e=0):e=n}}),(n=document.querySelectorAll("textarea[name=content], #postContent, #commentContent")).length&&n.forEach(function(t,e){var n="lw_draft_"+location.pathname+"_"+e;try{var o=localStorage.getItem(n);o&&!t.value&&(t.value=o,window.showToast&&showToast("已恢复未提交的草稿","info"))}catch(t){}var a=null;t.addEventListener("input",function(){clearTimeout(a),a=setTimeout(function(){try{t.value.trim()?localStorage.setItem(n,t.value):localStorage.removeItem(n)}catch(t){}},800)});var r=t.closest("form");r&&r.addEventListener("submit",function(){try{localStorage.removeItem(n)}catch(t){}})}),(o=document.querySelectorAll(".an-card .n")).length&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&o.forEach(function(t){var e=parseInt(t.textContent,10);if(!(isNaN(e)||e<=0)){var n=performance.now();t.textContent="0",requestAnimationFrame(function o(a){var r=Math.min(1,(a-n)/600);t.textContent=String(Math.round(e*(1-Math.pow(1-r,3)))),r<1?requestAnimationFrame(o):t.textContent=String(e)})}}),a=0,document.addEventListener("keydown",function(t){var e=(t.target.tagName||"").toLowerCase(),n="input"===e||"textarea"===e||t.target.isContentEditable;if("/"!==t.key||n)if("Escape"!==t.key){if(!n){var o=Date.now();"g"!==t.key?a&&o-a<900&&("h"===t.key?location.href=SITE_URL+"/":"d"===t.key?location.href=SITE_URL+"/pages/discover.php":"s"===t.key&&(location.href=SITE_URL+"/pages/search.php"),a=0):a=o}}else document.querySelectorAll(".modal-overlay, .dropdown-menu.show, .lw-dropdown.show").forEach(function(t){t.style.display="none",t.classList.remove("show")});else{var r=document.querySelector("#searchInput, input[type=search]");r&&(t.preventDefault(),r.focus())}}),function(){var t=null;function e(e,n){t||((t=document.createElement("div")).style.cssText="position:fixed;left:50%;bottom:80px;transform:translateX(-50%);padding:8px 18px;border-radius:999px;font-size:.82rem;color:#fff;z-index:9998;transition:opacity .25s;pointer-events:none;white-space:nowrap",document.body.appendChild(t)),t.textContent=e,t.style.background=n,t.style.opacity="1"}function n(){t&&(t.style.opacity="0")}window.addEventListener("offline",function(){e("已断开网络，部分功能不可用","#d92633")}),window.addEventListener("online",function(){e("网络已恢复","#13b768"),setTimeout(n,2e3)})}()}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",t):t()}();

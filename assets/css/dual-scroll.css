@@ -1,27 +1,26 @@
 /* ==========================================================================
-   首页侧栏独立滚动（Sidebar Scrolls, Page Scrolls）
+   首页主内容 ↔ 侧栏 滚动联动（1 : 5 速度差）
    --------------------------------------------------------------------------
-   目标形态：
-     · 主内容流（红圈）—— **随整页一起滚动**，不做任何内部滚动容器
-     · 右侧边栏（蓝圈）—— **吸顶固定 + 内部独立滚动**
-     这样页面滚动时侧栏始终可见；侧栏内容超出高度时自己滚，不带动页面。
+   目标形态（第三版，取代前两版）：
+     · 主内容（红圈）—— **随整页一起滚动**（不是独立滚动容器）
+     · 侧栏（蓝圈）—— **不再自己滚**，而是被主内容的滚动"带着走"，
+       且速度是主内容的 5 倍（主内容滚 1 步，侧栏走 5 步）
 
-   实现要点：
-   1. .site-main / .main-content 保持自然高度与 overflow:visible
-      —— 整页滚动由此而来（不要给主内容加 height + overflow:auto）
-   2. .sidebar 用 position:sticky 吸顶（top = 顶栏高度 + 间距）
-   3. 侧栏用 max-height（不是 height）限制在视口内，再 overflow-y:auto
-      → 内部独立滚动；sticky + max-height 是侧栏内滚的标准解法
-   4. overscroll-behavior:contain —— 侧栏滚到尽头不把滚动传给页面
-   5. scrollbar-gutter:stable —— 滚动条常驻占位，侧栏内容宽度不跳动
-   6. 触屏设备（pointer:coarse）撤销内滚，回到整页滚动（避免手势冲突）
+   实现分工：
+     CSS —— 侧栏吸顶、限高、裁切出可位移行程；.sidebar-track 作为位移载体
+     JS  —— 监听 window 滚动，把滚动增量乘以倍率后写进 .sidebar-track 的 translateY
 
-   适用范围：≥1025px 宽屏（与 style.css 的断点一致）；移动端侧栏本就是抽屉。
+   为什么侧栏还要 sticky：
+     位移量被内容高度限制（侧栏内容约 882px，容器约 792px → 行程约 90px），
+     侧栏保持吸顶，页面继续往下滚时它会随之上移，最终仍能看全所有内容，
+     不会像"固定高度 + overflow:hidden"那样把底部 widget 永久裁掉。
+
+   触屏设备（pointer:coarse）撤销联动与裁切，回到普通文档流。
    ========================================================================== */
 
 @media (min-width: 1025px) {
 
-  /* ── 主内容：保持自然文档流（整页滚动）─────────────────────────── */
+  /* ── 主内容：整页滚动 ─────────────────────────────────────────── */
   .site-main {
     height: auto;
     overflow: visible;
@@ -43,54 +42,37 @@
     -webkit-mask-image: none;
   }
 
-  /* ── 侧栏：吸顶 + 内部独立滚动 ─────────────────────────────────── */
+  /* ── 侧栏：吸顶 + 裁切出位移行程（不再独立滚动）────────────────── */
   .content-wrapper > .sidebar {
     position: sticky;
     top: calc(var(--header-height, 3.75rem) + var(--space-lg, 1.5rem));
-    /* 视口内最多占这么高，超出部分在侧栏内部滚动 */
+    height: calc(100dvh - var(--header-height, 3.75rem) - var(--space-lg, 1.5rem) * 2);
     max-height: calc(100dvh - var(--header-height, 3.75rem) - var(--space-lg, 1.5rem) * 2);
-    height: auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-    /* 侧栏内容整体略微内缩，滚动条不贴边 */
-    padding-right: 4px;
+    overflow: hidden;
+    padding-right: 0;
   }
 
-  /* ── 侧栏滚动条：细、低对比、不抢视觉 ───────────────────────────── */
-  .content-wrapper > .sidebar::-webkit-scrollbar {
-    width: 8px;
-  }
-  .content-wrapper > .sidebar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .content-wrapper > .sidebar::-webkit-scrollbar-thumb {
-    background: rgba(100, 116, 139, .32);
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-  }
-  .content-wrapper > .sidebar::-webkit-scrollbar-thumb:hover {
-    background: rgba(100, 116, 139, .5);
-    background-clip: content-box;
-  }
-  .dark-theme .content-wrapper > .sidebar::-webkit-scrollbar-thumb {
-    background: rgba(154, 167, 184, .3);
-    background-clip: content-box;
-  }
-  .dark-theme .content-wrapper > .sidebar::-webkit-scrollbar-thumb:hover {
-    background: rgba(154, 167, 184, .5);
-    background-clip: content-box;
+  /* 位移载体：JS 写 translate3d，这里只做渲染准备 */
+  .content-wrapper > .sidebar > .sidebar-track {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    /* 底部留白 = 侧栏的"可位移行程"保底。
+       侧栏内容比容器矮时（数据少时）行程会是 0，看起来毫无反应；
+       补一段与侧栏同色的留白后，行程至少 = 留白高度，主内容滚一点点侧栏就有反应。
+       留白是侧栏底色，不承载信息，滚上去就被内容顶掉，不影响信息完整性。 */
+    padding-bottom: 220px;
   }
 }
 
-/* ── 触屏设备：撤销侧栏内滚，回到整页滚动 ───────────────────────────── */
+/* ── 触屏：撤销联动，回到普通文档流 ─────────────────────────────────── */
 @media (min-width: 1025px) and (pointer: coarse) {
   .content-wrapper > .sidebar {
     position: static;
+    height: auto;
     max-height: none;
-    overflow-y: visible;
-    padding-right: 0;
+    overflow: visible;
+  }
+  .content-wrapper > .sidebar > .sidebar-track {
+    transform: none !important;
   }
 }
