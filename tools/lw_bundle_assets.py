@@ -100,7 +100,7 @@ JS_ORDER = [
     'assets/js/lw_errorguard.js',
     'assets/js/anti_debug.js',
     'assets/js/form-typography.js',   # 表单字间距自适应（DOM 委托，无依赖）
-    'assets/js/sidebar-sync.js',      # 侧栏 1:5 滚动联动（首页专用）
+    'assets/js/sidebar-sync.js',      # 侧栏 1:1.5 滚动联动（首页专用）
     'assets/js/ux-polish.js',
     'assets/js/commercial.js',
     'assets/js/easter-eggs.js',

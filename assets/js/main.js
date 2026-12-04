@@ -1624,7 +1624,16 @@
           return;
         }
         const frag = document.createDocumentFragment();
+        /* 去重兜底：即使后端分页参数被忽略（例如游客模式固定返回首屏），
+           也不该把同一 post.id 再挂一张卡片上去，否则滚动时帖子会无限重复。 */
+        const existingIds = new Set(
+          Array.from(this.container.querySelectorAll('.post-card[data-post-id]'))
+            .map((card) => String(card.getAttribute('data-post-id')))
+        );
         posts.forEach((post) => {
+          const pid = String(post.id);
+          if (existingIds.has(pid)) return;
+          existingIds.add(pid);
           frag.appendChild(this.createPostCard(post));
         });
         // 一次性挂载，避免逐条插入触发多次回流

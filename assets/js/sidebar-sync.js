@@ -1,8 +1,8 @@
 /* ==========================================================================
-   侧栏滚动联动（1 : 5 速度差）
+   侧栏滚动联动（1 : 1.5 速度差）
    --------------------------------------------------------------------------
    需求：主内容随整页滚动；侧栏不再独立滚动，而是被主内容的滚动带着走，
-        且速度是主内容的 5 倍 —— 主内容滚 1 步，侧栏走 5 步。
+        且速度是主内容的 1.5 倍 —— 主内容滚 2 步，侧栏走 3 步。
 
    实现要点：
      1. 驱动源是 **window 滚动**（主内容已回归整页滚动，不是内部容器）
@@ -23,8 +23,8 @@
   var host = track.parentElement;          /* .sidebar（overflow:hidden，限高） */
   if (!host) { return; }
 
-  /* ── 倍率：默认 5，可被 data 属性或 ?lwratio= 覆盖 ─────────────── */
-  var ratio = 5;
+  /* ── 倍率：默认 1.5，可被 data 属性或 ?lwratio= 覆盖 ──────────── */
+  var ratio = 1.5;
   var attr = document.documentElement.getAttribute('data-lw-scroll-ratio');
   var qs = (function () {
     try { return new URLSearchParams(window.location.search).get('lwratio'); }

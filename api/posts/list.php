@@ -315,7 +315,11 @@ jsonSuccess(lwProjectTop(
             'total' => $total,
             'page' => $page,
             'limit' => $limit,
-            'has_more' => $offset + $limit < $total
+            /* 游客固定只返回前 GUEST_VISIBLE_POSTS 条并忽略 page 参数。
+               若这里仍按真实 total 返回 has_more=true，前端无限滚动会不断请求
+               page=2/3/4...，而服务端每次都回同一批首屏帖子 —— 页面表现就是
+               「帖子一直重复」。游客没有下一页可翻，必须直接关掉 has_more。 */
+            'has_more' => $isGuest ? false : ($offset + $limit < $total)
         ]
     ],
     lwTopRequest(),
